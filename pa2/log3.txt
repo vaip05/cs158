@@ -1,0 +1,12 @@
+Process id: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+Server listening on 127.0.0.1:5003
+Connected to 127.0.0.1:5001
+Accepted connection from ('127.0.0.1', 57240)
+Sent: uuid=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa, flag=0
+Received: uuid=22222222-2222-4222-8222-222222222222, flag=0, less, 0
+Ignored: uuid=22222222-2222-4222-8222-222222222222, flag=0, less, 0
+Received: uuid=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa, flag=0, same, 0
+Leader is decided to aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.
+Sent: uuid=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa, flag=1
+Received: uuid=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa, flag=1, same, 1, leader=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+Election finished. leader_id=aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
