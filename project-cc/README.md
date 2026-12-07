@@ -2,71 +2,93 @@
 
 ## Environment
 
-Mininet only runs on Linux, so these experiments ran in a virtual machine, not on the Mac itself. The VM is named `cc` and was made with Multipass. It has 2 CPUs, 4 GB of memory, and a 10 GB disk. Inside the VM the system is Ubuntu 26.04.1 LTS with kernel 7.0.0-43-generic. The Mac is Apple Silicon (aarch64). Reno, CUBIC, and BBR were all available as TCP congestion control. The VM also had Mininet, Open vSwitch, iperf3, ethtool, and Python 3.14.
+Mininet only runs on Linux, so these experiments ran in a VM named `cc` (Multipass, 2 CPUs, 4 GB, Ubuntu 26.04, kernel 7.0). The Mac is Apple Silicon. Reno, CUBIC, and BBR were all available.
 
-On this Mac, if a VM CPU goes idle it wakes up late. The fake delays and BBR's send timing are then late by tens of milliseconds. A second terminal stayed open the whole time, running one low-priority busy loop on each CPU so both CPUs stayed awake. The machine load stayed near 2. That is those two loops, not a CPU that was too busy to run the experiment.
+On this Mac a VM CPU that goes idle wakes up late, and the fake delays are then off by tens of milliseconds. A second terminal ran one low-priority busy loop on each CPU for the whole session so both CPUs stayed awake. The load near 2 is those two loops.
 
-The slow link was 50 Mbps. Each direction of the sender's link added 10 ms of delay, so a round trip with an empty queue should be 20 ms. Ping, after the first reply, was 20.1 ms every time. That measured value is RTT_min, the round trip with no queue. At 50 Mbps and 20.1 ms the path holds about 84 packets (50e6 × 0.0201 / 8 / 1500). The script uses the round 20 ms figure and sets a 1× buffer to 83 packets.
+The bottleneck was 50 Mbps. Each direction of the sender's link added 10 ms, so an empty round trip should be 20 ms. Ping, after the first reply, was 20.1 ms every time. That is RTT_min. At 50 Mbps and 20.1 ms the path holds about 84 packets. The script rounds to 20 ms and sets a 1× buffer to 83 packets.
 
 ## Running the experiments
 
-In the VM, from the folder that contains `dumbbell.py`:
+From the folder that contains `dumbbell.py`:
 
 ```bash
 sudo python3 dumbbell.py --bw 50 --delay 10ms --buf 1
 ```
 
-To use a different buffer, exit and start the script again. `--buf 0.1` is 8 packets, `--buf 1` is 83, and `--buf 4` is 333. At the Mininet prompt, `sh tc qdisc show dev s1-eth1` should show that same number as `limit`.
+Exit and start again to change the buffer. `--buf 0.1` is 8 packets, `--buf 1` is 83, and `--buf 4` is 333. `sh tc qdisc show dev s1-eth1` should show that number as `limit`.
 
-One trial is two commands. Start the window recorder first, or the slow-start part of the trace is missing. This is Reno, Experiment 1, trial 1:
+One trial is two commands. Start the window recorder first. Every trial is written out in `scripts/run_e1.py` and `scripts/run_e2.py`. The 1× buffer in Experiment 2 is the Experiment 1 files. Reno, Experiment 1, trial 1:
 
 ```text
 snd0 timeout 65 sh -c 'while :; do date +%s.%N; ss -tin dst 10.0.0.101:5201; sleep 0.01; done' > e1_b1_reno_t1_ss.txt &
 snd0 iperf3 -c 10.0.0.101 -C reno -t 60 -i 0.5 -J --logfile e1_b1_reno_t1.json
 ```
 
-The first line records the congestion window (cwnd, how many packets may be in flight) about every 10 ms for 65 seconds. The second line sends for 60 seconds. Wait until the prompt comes back, then wait about 5 more seconds. Do the same for trials `t2` through `t5`, then five trials with `-C cubic`, then five with `-C bbr`.
+The first line records cwnd about every 10 ms for 65 s. The second sends for 60 s. Wait for the prompt, then about 5 s more. Repeat for trials 2–5, then CUBIC, then BBR.
 
 File names:
 
-- Experiment 1, and Experiment 2 at a 1× buffer: `e1_b1_<algo>_t<n>_ss.txt` and `.json`
-- Experiment 2, 0.1× buffer: `e2_b0.1_<algo>_t<n>_ss.txt` and `.json`
-- Experiment 2, 4× buffer: `e2_b4_<algo>_t<n>_ss.txt` and `.json`
+- Experiment 1, and Experiment 2 at 1×: `e1_b1_<algo>_t<n>_ss.txt` and `.json`
+- Experiment 2, 0.1×: `e2_b0.1_<algo>_t<n>_ss.txt` and `.json`
+- Experiment 2, 4×: `e2_b4_<algo>_t<n>_ss.txt` and `.json`
 
-If you repeat a trial, delete the old `.json` first. iperf3 adds the new run onto the end of that file instead of replacing it. The logs are written in the VM. Copy them into `data/e1` and `data/e2`.
+Delete an old `.json` before repeating a trial. iperf3 appends to a logfile that already exists. Copy the logs into `data/e1` and `data/e2`.
 
-Rebuild every plot from the `project-cc` folder:
+Rebuild the plots from `project-cc`:
 
 ```bash
 python3 -m pip install --user matplotlib
 python3 analyze.py
 ```
 
-That writes `plots/e1_cwnd.png`, `plots/e1_model_overlay.png`, `plots/e1_bbr_gain.png`, `plots/e2_utilization.png`, `plots/e2_queue_delay.png`, and `plots/e2_queue_timeseries.png`. Error bars are the standard deviation of the five trials. Throughput is the average of the iperf3 intervals that start at 5 seconds or later, so slow start is left out. Utilization is that throughput divided by 50 Mbps, so 1.0 would mean the link is completely full. Queueing delay is the `rtt` value from `ss` minus 20.1 ms: the extra time a packet spent waiting in the buffer. Each `ss` sample lists two connections. `cc_parse.py` keeps the one with the larger `bytes_acked`. The other is iperf3's control connection, and its window barely changes.
+Error bars are the standard deviation of the five trials. Throughput is the average of the iperf3 intervals that start at 5 s or later. Utilization is that throughput divided by 50 Mbps. Queueing delay is the `rtt` from `ss` minus 20.1 ms. Each `ss` sample lists two connections; `cc_parse.py` keeps the one with the larger `bytes_acked`.
+
+## Hypotheses
+
+### Experiment 1
+
+One flow, buffer equal to one bandwidth-delay product (one BDP, 83 packets). The window that just fills the path and the buffer is about 83 + 83 = 166 packets.
+
+Reno should sawtooth between about 83 and 166 packets: add one packet per round trip, then cut in half after a loss. The empty-path RTT (20.1 ms) should be too fast a climb. Once the window passes one BDP, packets wait in the buffer, the round trip grows, and the tooth should follow that longer RTT. The first peak should overshoot 166, because during slow start the window keeps doubling for about one round trip after the buffer fills.
+
+CUBIC should peak near the same 166 packets, then multiply by β = 0.7 and land near 116. The shape should follow W(t) = 0.4(t − K)³ + W_max, but sit a little below that curve. Linux does not jump to W(t). Each round trip it only moves part of the way there.
+
+BBR's window should stay near twice the BDP. The window is a cap. A pacer sets the rate, cycling the pacing gain through 1.25, 0.75, and 1.0 (ProbeBW). About every 10 s the window should fall to a few packets and come back (ProbeRTT).
+
+### Experiment 2
+
+Same flow, buffer at 0.1, 1, and 4 times the BDP. A full buffer should add 2.0 ms, 20.1 ms, and 80.4 ms. Those are peaks. The average should be lower, because each loss drains part of the queue.
+
+Reno and CUBIC should leave the link idle at 0.1 BDP. A loss there happens near 1.1 BDP. Reno cuts that in half, to 0.55 BDP, and CUBIC multiplies by 0.7, to 0.77 BDP. Both are below one BDP, so the link sits idle until the window grows back. CUBIC should be the busier of the two, because it gives up less of the window. Average delay should stay well under the 2.0 ms peak. The queue is only eight packets deep, and `ss` reports a smoothed round trip.
+
+At 1× and 4×, half of (BDP + buffer) is at least one BDP, so Reno's cut should no longer leave the link idle. Utilization for both should rise to the header limit. Each packet carries 1448 bytes of payload in a 1514 byte frame, and 50 × 1448/1514 = 47.8 Mbps, which is 0.956 of the link. The 95th percentile of delay should sit on the full-buffer line. The average should sit near the middle of whatever queue the cut leaves behind: about 10 ms for Reno and 14 ms for CUBIC at 1×, and about 55 ms and 65 ms at 4×. CUBIC's average should be higher because a 0.7 cut empties less of the buffer.
+
+BBR's delay should stay near 5 ms at every buffer size. Its 1.25 phase puts about a quarter of a BDP of extra data in flight for one round trip, and 0.25 × 20.1 ms = 5.0 ms. It should not use a larger buffer. Utilization should stay near 0.94, a little under the header limit, because ProbeRTT slows the flow for about 200 ms every 10 s (0.956 × 0.98 = 0.937). At 0.1× the buffer holds 8 packets and the probe wants about 21, so BBR should retransmit a lot there. The queue still cannot be deeper than about 2 ms.
 
 ## E1. Single flow, cwnd(t)
 
-These plots are trial 1 with a buffer equal to one bandwidth-delay product (one BDP, about 83 packets). The five trials lose packets at different times. Averaging them would blur the shape, so each plot is one run.
+These plots are trial 1 at B = 1 BDP. The five trials lose packets at different times, so averaging them would blur the shape.
 
 ![cwnd over time](plots/e1_cwnd.png)
 
-Reno's window climbs to about 320 packets on the first rise, then settles into a sawtooth between about 80 and 166 packets. The first peak is about twice the later ones. During slow start the window doubles every round trip, and the sender only hears about a lost packet one round trip after the buffer filled, so the window overshoots. After that, the top of each tooth is the BDP plus the buffer, about 83 + 83 = 166 packets. That is the window that just fills this buffer.
+Reno climbs to about 320 packets on the first rise, then sawtooths between about 80 and 166. The first peak is the slow-start overshoot. After that, the top of each tooth is the BDP plus the buffer, 166 packets.
 
 ![Reno and CUBIC against the model](plots/e1_model_overlay.png)
 
-From 31.69 s to 34.29 s, Reno's window goes from 79 packets to 166 in 2.60 s. Half of 166 is 83, and the bottom of this tooth is 79, so this is the normal AIMD cut: add one packet per round trip, and cut the window in half after a loss. The dashed line adds one packet every 20.1 ms, the empty-path round trip. That would add 129 packets and end near 208, which is too fast. The dotted line adds one packet every 30.3 ms, the average round trip during this tooth, and ends at 165, on the measured peak. The dashed line is too steep because it assumes the round trip stays at 20.1 ms. Once the window is larger than the BDP, the extra packets wait in the buffer, so each round trip gets longer and the same one-packet increase takes more time on the clock.
+From 31.69 s to 34.29 s, Reno goes from 79 packets to 166 in 2.60 s. Half of 166 is 83, and the trough is 79, so this is the normal cut in half. Adding one packet every 20.1 ms would finish near 208. Adding one packet every 30.3 ms, the average RTT during this tooth, finishes at 165, on the measured peak.
 
-CUBIC also peaks near 166 packets and then drops to 112. Linux multiplies the window by β = 0.7 after a loss, so the drop should land at 0.7 × 166 = 116. The formula is W(t) = 0.4(t − K)³ + W_max, with K = ∛(W_max × 0.3 / 0.4) = 4.99 s. The curve has the right shape and the right peak, but it sits above the measured points for most of the tooth. Linux does not set the window equal to W(t) all at once. Each round trip it only moves part of the way toward that target, so the real window lags the formula.
+CUBIC peaks near 166 and drops to 112. The 0.7 cut predicts 116. With K = 4.99 s the cubic has the right shape and the right peak, and it sits above the measured window for most of the tooth. The real window lags the formula.
 
 ![BBR cwnd and pacing gain](plots/e1_bbr_gain.png)
 
-BBR keeps its window near 190 packets, about twice the BDP. BBR uses a window gain of 2, so the window is only a cap. A pacer decides how fast packets actually go out. About every 10 seconds the window falls to a few packets and then comes back. In this trial, 41 samples after the 5 second warmup have a window of 8 packets or fewer. Those dips are ProbeRTT: BBR briefly drains the path so it can remeasure the empty round trip. From 20 s to 22 s the pacing gain repeats 1.25, then 0.75, then 1.0. That cycle is ProbeBW, and for the whole steady part of the run the gain stays between 0.75 and 1.25. A plot of the whole minute looks like a solid band. Each step of the cycle lasts about one round trip, which is about how far apart the samples are, so the steps blur together.
+BBR holds its window near 190 packets, about twice the BDP. After the 5 s warmup, 41 samples have a window of 8 packets or fewer. Those are ProbeRTT. From 20 s to 22 s the pacing gain repeats 1.25, 0.75, 1.0, and for the whole steady run it stays between 0.75 and 1.25. A plot of the full minute looks like a solid band, because each step lasts about one round trip, which is about how far apart the samples are.
 
 ## E2. Vary B / BDP
 
-Five trials of each algorithm with the buffer at 0.1, 1, and 4 times the BDP. The 1× logs are the Experiment 1 files. A full buffer should add buf × 20.1 ms of delay: 2.0 ms, 20.1 ms, and 80.4 ms. Those numbers are the peak, the wait behind a full buffer. The average is lower, because after each loss the window shrinks and part of the queue drains.
+Five trials of each algorithm at 0.1, 1, and 4 BDP. The 1× logs are the Experiment 1 files. Numbers are mean ± standard deviation of the five trials. The number in parentheses is the 95th percentile.
 
-Utilization, as a mean ± the standard deviation of the five trials. This is the fraction of the 50 Mbps link that was actually used:
+Utilization, the fraction of the 50 Mbps link that was used:
 
 | Buffer | Reno | CUBIC | BBR |
 |---|---|---|---|
@@ -76,7 +98,7 @@ Utilization, as a mean ± the standard deviation of the five trials. This is the
 
 ![Utilization versus buffer size](plots/e2_utilization.png)
 
-Average queueing delay in milliseconds. The number in parentheses is the 95th percentile, close to the highest delay the flow usually reached:
+Mean queueing delay in milliseconds:
 
 | Buffer | Reno | CUBIC | BBR |
 |---|---|---|---|
@@ -88,14 +110,60 @@ Average queueing delay in milliseconds. The number in parentheses is the 95th pe
 
 ![Queueing delay from 5 to 30 seconds, trial 1](plots/e2_queue_timeseries.png)
 
-With the small buffer, a loss happens when the window is about 1.1 BDP. Reno cuts that in half, to 0.55 BDP. CUBIC multiplies by 0.7 and lands near 0.77 BDP. Both are below one BDP, so after the cut the link is idle until the window grows back. CUBIC stays busier (0.77 versus 0.72) because it only gives up 30% of the window, not half. The average delay stays near 0.4 ms, far under the 2.0 ms peak. Eight packets drain in about 2 ms, and `ss` reports a smoothed round trip, so the average never sits on a spike that short. The 95th percentile is the value that moves toward 2.0 ms.
+At 0.1 BDP, Reno uses 0.72 of the link and CUBIC uses 0.77. Both averages sit near 0.4 ms, and the 95th percentiles move toward the 2.0 ms peak.
 
-With a 1× buffer, half of (BDP + buffer) is exactly one BDP. Reno's cut no longer leaves the link idle, and utilization rises to 0.938. With a 4× buffer, Reno and CUBIC both reach 0.955 ± 0.001. That is not unused capacity. In the setup check, a 30 second CUBIC transfer got 47.6 Mbps at the receiver. Each packet carries 1448 bytes of payload inside a 1514 byte frame, and 50 × 1448/1514 = 47.8 Mbps. So 0.955 matches that header limit of 0.956. The link is full. The missing 4.5% is packet headers, not idle time.
+At 1×, Reno's utilization rises to 0.938. At 4×, Reno and CUBIC both reach 0.955 ± 0.001, which matches the header limit of 0.956. A setup check got 47.6 Mbps at the receiver against a 47.8 Mbps payload ceiling. The link is full. The missing 4.5% is packet headers.
 
-For delay, the 95th percentile is a full buffer: about 19 ms with a 1× buffer and 78–79 ms with a 4× buffer, against the predicted peaks of 20.1 ms and 80.4 ms. The average is about the middle of the queue that is still there after the cut. At 1×, Reno drains the queue from full down to about empty. A rise and fall between 0 and 20.1 ms averages 10.1 ms, and the measurement is 10.60 ms. CUBIC's 0.7 cut leaves 0.7 × (BDP + buffer) − BDP = 0.4 of the buffer still queued. The middle of a swing from 0.4 of the buffer to a full buffer is 14.1 ms, and the measurement is 13.19 ms. The same midpoint at 4× is 55.3 ms for Reno (measured 56.84) and 65.3 ms for CUBIC (measured 65.28). CUBIC's average is higher because its cut empties less of the buffer. On the 4× time plot, Reno falls to about 30 ms after a loss and CUBIC only falls to about 50 ms. Both climb back up to the dashed line.
+The 95th percentile is a full buffer: about 19 ms at 1× and 78–79 ms at 4×, against peaks of 20.1 ms and 80.4 ms. The averages match the midpoint of the queue left after the cut. At 1× that midpoint is 10.1 ms for Reno (measured 10.60) and 14.1 ms for CUBIC (measured 13.19). At 4× it is 55.3 ms for Reno (measured 56.84) and 65.3 ms for CUBIC (measured 65.28). On the 4× time plot, Reno falls to about 30 ms after a loss and CUBIC only falls to about 50 ms. Both climb back to the dashed line.
 
-BBR's delay does not grow when the buffer grows. At 4× the average is 4.0 ms and there were 0 retransmissions. BBR's 1.25 send phase puts about a quarter of a BDP of extra data in flight for one round trip, and 0.25 × 20.1 ms = 5.0 ms. That matches the 4 ms average and the peaks near 8 ms. It is not using the 333-packet buffer. Utilization stays near 0.93 at every buffer size, about 2% under the header limit. ProbeRTT slows the flow for about 200 ms every 10 seconds, which is 2% of the time: 0.956 × 0.98 = 0.937.
+BBR's delay does not grow with the buffer. At 4× the average is 4.0 ms, with peaks near 8 ms and 0 retransmissions. Utilization stays near 0.93 at every buffer size. At 0.1× the five trials retransmit 9163 ± 69 packets and still reach 0.927. The 95th percentile there is 1.81 ms.
 
-The 0.1× buffer cannot hold that extra quarter of a BDP. A quarter of a BDP is about 21 packets, and the buffer holds 8. BBR does not cut its sending rate in half when those packets are dropped, so the five trials retransmit 9163 ± 69 packets and still reach a utilization of 0.927. The queue still cannot be deeper than about 2 ms, and BBR's 95th percentile there is 1.81 ms.
+At 1×, BBR's five average delays split into two groups: 8.5 ms and 8.1 ms, then 3.6, 3.7, and 3.7 ms. That split is the ±2.55 ms error bar. Trial 1, the line in the time plot, climbs to 20 ms between ProbeRTT dips, so on that run the 2× window cap filled the 83-packet buffer. The other three trials, and all five at 4×, stay near the 5 ms probe. One CUBIC sample in the plotted trial reported a delay of hundreds of milliseconds. An 83-packet buffer can only hold 20 ms of data, so that sample is a late VM timer. The plot stops at 1.15 times the predicted peak so that one sample does not squash the trace.
 
-At a 1× buffer, BBR's five average delays split into two groups: 8.5 ms and 8.1 ms on the first two trials, then 3.6, 3.7, and 3.7 ms. That split is the wide ±2.55 ms error bar. Trial 1 is the line in the time plot. Between ProbeRTT dips it climbs to 20 ms, so on that run the window cap of about 2 BDPs filled the whole 83-packet buffer. The other three trials, and all five trials at 4×, stay near the 5 ms probe. One CUBIC sample in the plotted trial reported a delay of hundreds of milliseconds. An 83-packet buffer at 50 Mbps can only hold 20 ms of data, so that sample is a late VM timer, not a real queue. The plot stops at 1.15 times the predicted peak so that one sample does not squash the rest of the trace.
+## E5. Random non-congestion loss
+
+These runs used the same 50 Mbps link, 10 ms one-way delay, and 1× buffer as E1. Random loss was applied only on the data direction of the bottleneck. Each trial is a 30 second flow, and throughput is the mean of the iperf3 intervals that start at 5 seconds or later. The Mathis curve is `min(50 Mbps, (MSS / RTT) · √(3 / (2p)))`, with MSS and RTT taken from that trial's `ss` samples. At the smallest loss the formula is above the link rate, so the cap is 50 Mbps.
+
+E5 and E6 ran in a QEMU guest rather than the Multipass VM from E1/E2. It is the same Ubuntu 26.04.1 userland, with kernel 7.0.0-44-generic, 2 CPUs, and 4 GB of RAM. The idle-priority CPU loops were running. A validation ping, after the ARP reply, was 20.10 ms on every sample. The bottleneck `netem` limit was 83 packets.
+
+Steady-state throughput in Mbps, mean ± standard deviation of five trials:
+
+| p | Reno | CUBIC | BBR | Mathis (Reno) |
+|---|---|---|---|---|
+| 0.0001 | 45.15 ± 0.70 | 46.78 ± 0.49 | 46.89 ± 0.15 | 50.00 ± 0.00 |
+| 0.001 | 22.13 ± 2.04 | 21.88 ± 1.32 | 47.01 ± 0.19 | 21.82 ± 0.11 |
+| 0.005 | 10.14 ± 0.42 | 8.78 ± 0.61 | 46.82 ± 0.25 | 9.62 ± 0.02 |
+| 0.01 | 6.82 ± 0.36 | 5.94 ± 0.37 | 46.76 ± 0.16 | 6.70 ± 0.02 |
+| 0.02 | 4.50 ± 0.18 | 3.93 ± 0.35 | 46.25 ± 0.21 | 4.60 ± 0.01 |
+
+![Throughput versus random loss](plots/e5_loss_throughput.png)
+
+Reno follows Mathis once loss, rather than the buffer, is what limits the window. At p = 0.0001 the prediction is the 50 Mbps cap, and Reno's 45.15 Mbps is the same header-limited region as E2: a full 50 Mbps link carries about 47.8 Mbps of payload. The measured RTT there is 26.7 ms, so the queue is still occupied. From p = 0.001 upward the measured RTT falls to about 21 ms, just above the 20.1 ms empty-path RTT, and the throughput sits on the Mathis line (22.13 versus 21.82, then 10.14 versus 9.62, 6.82 versus 6.70, and 4.50 versus 4.60). CUBIC stays a little under Reno at the higher loss rates. CUBIC's smaller cut helps when the only losses are buffer overflows, but here the losses continue while the window is small, and CUBIC does not get back to the Mathis rate.
+
+BBR stays near 47 Mbps at every loss rate, including p = 0.02. It does not halve its sending rate when a packet disappears, so the pipe stays full and the random drops are repaired by retransmission instead of by emptying the window. That is why its retransmission count climbs from 232 ± 37 at p = 0.0001 to 2651 ± 111 at p = 0.02, while Reno stays near 200 retransmissions and its throughput collapses. BBR is sending a full link's worth of packets, so the same loss probability hits many more of them. Its RTT stays between 22 and 24 ms, a small queue, not the deep buffer Reno builds when loss is rare.
+
+Regenerate the figure from `project-cc/` with `python3 analyze_e5_e6.py`. The raw logs are `data/e5/e5_l<loss>_<algorithm>_t<trial>.json` and the matching `_ss.txt`.
+
+## E6. Short-flow completion time
+
+Hypothesis: a transfer smaller than one BDP should finish in about the same time under Reno, CUBIC, and BBR, because slow start has not yet given the algorithms room to diverge. A transfer of many BDPs should separate, in the same direction as the steady-state gap in E1 and E5. The empty-path BDP is about 126 KB. The sizes are 64 KiB (below one BDP), 1 MiB (about 8 BDPs), and 10 MiB.
+
+The network is the E1 network with no random loss. Five trials per size and algorithm. Completion time is iperf3's `end.sum_sent.seconds`. This iperf3 refuses a report interval shorter than 0.1 s, and a byte-count test ends on that tick, so a transfer that finishes anywhere inside a tenth of a second is reported at the tick. The 64 KiB runs also set the write size to 64 KiB. The default 128 KiB write was sending a whole extra block.
+
+Completion time in seconds:
+
+| Size | Reno | CUBIC | BBR |
+|---|---|---|---|
+| 64 KiB | 0.102 ± 0.003 | 0.102 ± 0.002 | 0.101 ± 0.001 |
+| 1 MiB | 0.101 ± 0.001 | 0.181 ± 0.045 | 0.101 ± 0.001 |
+| 10 MiB | 1.502 ± 0.071 | 1.661 ± 0.054 | 1.361 ± 0.090 |
+
+![Completion time versus transfer size](plots/e6_completion_time.png)
+
+The 64 KiB result matches the hypothesis only up to the resolution of the tool. Every trial of every algorithm ends on the first 0.1 s tick, so no algorithm is slower than the others by a tenth of a second. A difference smaller than that tick is invisible here. One BDP is only about 20 ms of transmission, and 64 KiB is half of that, so the whole transfer is inside the tick.
+
+At 1 MiB the same tick still hides Reno and BBR: both finish inside 0.1 s on every trial. CUBIC does not. Four of its five trials end on the 0.2 s tick, and one ends on the 0.1 s tick, which is the ±0.045 s bar. CUBIC is already slower on a transfer of about eight BDPs, before the flow is long enough for a full congestion cycle.
+
+At 10 MiB the three algorithms separate cleanly, and the order is the E5 order. BBR finishes in 1.36 s, Reno in 1.50 s, and CUBIC in 1.66 s. A 10 MiB payload at the 47.8 Mbps header limit would take 1.75 s if the flow were in steady state the whole time. BBR is faster than that because it does not spend the opening RTTs in a loss-limited sawtooth. Reno and CUBIC lose more of the opening to slow start and to the first loss recovery, so their average rate over this short file is lower than the long-flow rate in E1. The hypothesis holds for the large transfer: the steady-state difference shows up once the file is many BDPs long. It does not hold as a claim that everything below 10 MiB looks the same, because CUBIC is already slower at 1 MiB.
+
+Regenerate this figure with the same `python3 analyze_e5_e6.py` command. The logs are `data/e6/e6_n<size>_<algorithm>_t<trial>.json`.
