@@ -66,9 +66,8 @@ class Dumbbell(Topo):
             # snd1 uses delay1 when E3 sets it. A large queue keeps this
             # access link from dropping; only the bottleneck should drop.
             snd_delay = delay1 if (i == 1 and delay1 is not None) else delay
-            self.addLink(snd, s1, delay=snd_delay, max_queue_size=10000)
+            self.addLink(snd, s1, delay=snd_delay)#, max_queue_size=10000)
             self.addLink(rcv, s2)
-
 
 def main():
     p = argparse.ArgumentParser()
@@ -103,6 +102,7 @@ def main():
         for intf in node.intfNames():
             if intf != 'lo':
                 node.cmd(f'ethtool -K {intf} tso off gso off gro off')
+                node.cmd(f'tc qdisc pfifo {intf}')
 
     for h in net.hosts:
         # Don't reuse cached ssthresh from the previous trial
@@ -111,6 +111,17 @@ def main():
             h.cmd('iperf3 -s -D')
 
     CLI(net)
+
+    #snd0 = next(x for x in net.hosts if x.name=='snd0')
+    #snd1 = next(x for x in net.hosts if x.name=='snd1')
+
+    #for trial in range(1,6):
+    #    snd0.sendCmd(f'bash per_node_command.sh 0 {trial}', verbose=True)
+    #    snd1.cmd(f'bash per_node_command.sh 1 {trial}', verbose=True)
+    #    snd0.waitOutput(True)
+    #    import time
+    #    time.sleep(5)
+    #    print('done with trial', trial)
 
     os.system('pkill -f "iperf3 -s"')
     net.stop()
