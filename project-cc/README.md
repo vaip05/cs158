@@ -120,6 +120,30 @@ BBR's delay does not grow with the buffer. At 4× the average is 4.0 ms, with pe
 
 At 1×, BBR's five average delays split into two groups: 8.5 ms and 8.1 ms, then 3.6, 3.7, and 3.7 ms. That split is the ±2.55 ms error bar. Trial 1, the line in the time plot, climbs to 20 ms between ProbeRTT dips, so on that run the 2× window cap filled the 83-packet buffer. The other three trials, and all five at 4×, stay near the 5 ms probe. One CUBIC sample in the plotted trial reported a delay of hundreds of milliseconds. An 83-packet buffer can only hold 20 ms of data, so that sample is a late VM timer. The plot stops at 1.15 times the predicted peak so that one sample does not squash the trace.
 
+## E3
+
+Test was performed on kernel version 7.2.4 (NixOS), on bare metal, 8 cores, 16 threads.
+
+Data was collected using Sean's modified version of `dumbbell.py`, and the following `per_node_command.sh`:
+```bash
+set -x
+iperf3 -c 10.0.0.$(($1+101)) -C reno -t 60 -i 0.5 -J --logfile data/e3/d40_reno/t$2_snd$1.json
+wait
+```
+
+After that, it was converted into `averages.csv` using `generate_csv.py data/e3/d40_reno/averages.csv data/e3/d40_reno/t*_snd0.json -- data/e3/d40_reno/t*_snd1.json`.  This uses the RTT field present in the JSON file produced by iperf3 rather than attempting to extract it from the log file produced by the sampler.  The data was then loaded into LibreOffice Calc, two columns were created dividing snd0 throughput by snd1 throughput, and dividing snd1 RTT by snd0 RTT.  A scatter plot was created over these two columns.  Two more plots were created 
+
+The results were highly unexpected.  Rather than a linear plot *or* an exponential plot, as the experiment instructions predicted, our data show no evidence of any bottlenecks at all.  It is unclear why this is the case, although other teams seem to come up with the same answer, and I was able to repeat the results using the exact testing setup (Ubuntu virtual machine running on Windows, pasting the commands in manually etc) described in the instructions, so I do not believe it to be a problem with my hardware or testing setup.
+
+I can only speculate as to why the expected bottleneck was not observed.  Perhaps there was a problem with the testing setup as described.  An LLM, which I do not consider reliable in the slightest, suggested it might have to do with the queue length specified on the links between the virtual hosts and the virtual switch.  Correcting this did not change the behavior, however.  It could be that Linux ignored the request by iperf3 to use TCP Reno and used TCP CUBIC instead.  The graph of the Jain fairness index over time shows oscillations which are similarly difficult to describe.
+
+![Plot of throughput ratio vs RTT ratio, which is inexplicably flat](plots/e3_throughput_vs_rtt.png)
+
+![Plot of throughput vs time](plots/e3_throughput.png)
+![Plot of RTT vs time](plots/e3_rtt.png)
+![Plot of Jain fairness index vs time](plots/e3_jain_fairness.png)
+
+
 ## E5. Random non-congestion loss
 
 These runs used the same 50 Mbps link, 10 ms one-way delay, and 1× buffer as E1. Random loss was applied only on the data direction of the bottleneck. Each trial is a 30 second flow, and throughput is the mean of the iperf3 intervals that start at 5 seconds or later. The Mathis curve is `min(50 Mbps, (MSS / RTT) · √(3 / (2p)))`, with MSS and RTT taken from that trial's `ss` samples. At the smallest loss the formula is above the link rate, so the cap is 50 Mbps.
