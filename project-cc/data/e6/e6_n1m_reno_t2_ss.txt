@@ -1,0 +1,106 @@
+1796613779.413505120
+State    Recv-Q Send-Q Local Address:Port  Peer Address:Port
+SYN-SENT 0      1           10.0.0.1:54750   10.0.0.101:5201
+	 cubic rto:1000 mss:524 pmtu:1500 rcvmss:88 advmss:1460 cwnd:10 segs_out:1 lastsnd:4082139 lastrcv:4082139 lastack:4082139 app_limited unacked:1 rcv_ssthresh:42340 rcv_wnd:42340
+1796613779.430653361
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      37          10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.055/10.027 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:37 bytes_acked:1 segs_out:3 segs_in:1 data_segs_out:1 send 5776116bps lastsnd:2 lastrcv:3 lastack:3 pacing_rate 11552224bps delivered:1 app_limited busy:2ms unacked:1 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43440 rcv_wnd:42496
+1796613779.440373510
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      37          10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.055/10.027 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:37 bytes_acked:1 segs_out:3 segs_in:1 data_segs_out:1 send 5776116bps lastsnd:11 lastrcv:12 lastack:12 pacing_rate 11552224bps delivered:1 app_limited busy:11ms unacked:1 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43440 rcv_wnd:42496
+1796613779.452596301
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      153         10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.055/7.522 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:38 bytes_received:1 segs_out:6 segs_in:3 data_segs_out:3 data_segs_in:1 send 5776116bps lastsnd:4 lastrcv:5 lastack:5 pacing_rate 11551792bps delivery_rate 577432bps delivered:2 app_limited busy:24ms unacked:2 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+1796613779.465431804
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      153         10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.055/7.522 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:38 bytes_received:1 segs_out:6 segs_in:3 data_segs_out:3 data_segs_in:1 send 5776116bps lastsnd:17 lastrcv:18 lastack:18 pacing_rate 11551792bps delivery_rate 577432bps delivered:2 app_limited busy:37ms unacked:2 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+1796613779.479169314
+State    Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                          
+ESTAB    0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:41 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:2 segs_out:6 segs_in:5 data_segs_out:3 data_segs_in:2 send 5774388bps lastsnd:31 lastrcv:11 lastack:11 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+SYN-SENT 0      1           10.0.0.1:54764   10.0.0.101:5201
+	 cubic rto:1000 mss:524 pmtu:1500 rcvmss:88 advmss:1460 cwnd:10 segs_out:1 lastsnd:4082203 lastrcv:4082203 lastack:4082203 app_limited unacked:1 rcv_ssthresh:42340 rcv_wnd:42340                                                                                                                                                                                                                                       
+1796613779.492288902
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                          
+ESTAB 0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:41 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:2 segs_out:6 segs_in:5 data_segs_out:3 data_segs_in:2 send 5774388bps lastsnd:46 lastrcv:26 lastack:26 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      37          10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:221 rtt:20.075/10.037 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:37 bytes_acked:1 segs_out:3 segs_in:1 data_segs_out:1 send 5770361bps lastsnd:6 lastrcv:6 lastack:6 pacing_rate 11540720bps delivered:1 app_limited busy:6ms unacked:1 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.075 snd_wnd:43440 rcv_wnd:42496                                                             
+1796613779.506428289
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                          
+ESTAB 0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:41 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:2 segs_out:6 segs_in:5 data_segs_out:3 data_segs_in:2 send 5774388bps lastsnd:59 lastrcv:39 lastack:39 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      37          10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:221 rtt:20.075/10.037 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:37 bytes_acked:1 segs_out:3 segs_in:1 data_segs_out:1 send 5770361bps lastsnd:19 lastrcv:19 lastack:19 pacing_rate 11540720bps delivered:1 app_limited busy:19ms unacked:1 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.075 snd_wnd:43440 rcv_wnd:42496                                                         
+1796613779.520445759
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                          
+ESTAB 0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:4 segs_out:7 segs_in:7 data_segs_out:3 data_segs_in:4 send 5774388bps lastsnd:75 lastrcv:14 lastack:14 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      101360      10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:221 rtt:20.076/7.53 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:14517 bytes_acked:38 segs_out:13 segs_in:2 data_segs_out:11 send 5770074bps lastsnd:13 lastrcv:35 lastack:15 pacing_rate 11540072bps delivery_rate 576776bps delivered:2 app_limited busy:33ms unacked:10 rcv_space:14480 rcv_ssthresh:42242 notsent:86880 minrtt:20.075 snd_wnd:43520 rcv_wnd:42496              
+1796613779.539858724
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                          
+ESTAB 0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:4 segs_out:7 segs_in:7 data_segs_out:3 data_segs_in:4 send 5774388bps lastsnd:98 lastrcv:37 lastack:37 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      86880       10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:222 rtt:21.254/1.567 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:20 bytes_sent:43477 bytes_acked:14518 segs_out:33 segs_in:12 data_segs_out:31 send 10900536bps lastsnd:14 lastrcv:58 lastack:14 pacing_rate 21800424bps delivery_rate 5145928bps delivered:12 app_limited busy:56ms unacked:20 rcv_space:14480 rcv_ssthresh:42242 notsent:57920 minrtt:20.075 snd_wnd:49152 rcv_wnd:42496      
+1796613779.563170631
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                           
+ESTAB 0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:4 segs_out:8 segs_in:7 data_segs_out:3 data_segs_in:4 send 5774388bps lastsnd:121 lastrcv:60 lastack:60 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      233128      10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:222 rtt:21.223/1.146 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:40 bytes_sent:94157 bytes_acked:43478 segs_out:68 segs_in:23 data_segs_out:66 send 21832917bps lastsnd:14 lastrcv:81 lastack:14 pacing_rate 43664288bps delivery_rate 10264040bps delivered:32 busy:79ms rwnd_limited:15ms(19.0%) unacked:35 rcv_space:14480 rcv_ssthresh:42242 notsent:182448 minrtt:20.075 snd_wnd:51200 rcv_wnd:42496
+1796613779.584537150
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                           
+ESTAB 0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:4 segs_out:8 segs_in:7 data_segs_out:3 data_segs_in:4 send 5774388bps lastsnd:139 lastrcv:78 lastack:78 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      548792      10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:223 rtt:22.78/0.586 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:75 bytes_sent:202757 bytes_acked:94158 segs_out:143 segs_in:49 data_segs_out:141 send 38138718bps lastsnd:9 lastrcv:99 lastack:9 pacing_rate 76275760bps delivery_rate 17412064bps delivered:67 busy:97ms rwnd_limited:23ms(23.7%) unacked:75 rcv_space:14480 rcv_ssthresh:42242 notsent:440192 minrtt:20.075 snd_wnd:114688 rcv_wnd:42496
+1796613779.601591474
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                           
+ESTAB 0      0           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:190 bytes_acked:191 bytes_received:4 segs_out:8 segs_in:7 data_segs_out:3 data_segs_in:4 send 5774388bps lastsnd:153 lastrcv:92 lastack:92 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:40ms rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      767440      10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:225 rtt:24.405/1.814 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:121 bytes_sent:327285 bytes_acked:160766 segs_out:229 segs_in:89 data_segs_out:227 send 57433477bps lastrcv:113 pacing_rate 114865776bps delivery_rate 25194136bps delivered:113 busy:111ms rwnd_limited:23ms(20.7%) unacked:115 rcv_space:14480 rcv_ssthresh:42242 notsent:600920 minrtt:20.06 snd_wnd:207360 rcv_wnd:42496    
+1796613779.615786903
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                                     
+ESTAB 0      1           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:191 bytes_acked:191 bytes_received:4 segs_out:9 segs_in:7 data_segs_out:4 data_segs_in:4 send 5774388bps lastsnd:6 lastrcv:106 lastack:106 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:46ms unacked:1 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      816896      10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:223 rtt:22.609/1.729 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:170 bytes_sent:465141 bytes_acked:231718 segs_out:325 segs_in:119 data_segs_out:323 send 87101597bps lastrcv:127 pacing_rate 174198376bps delivery_rate 44025208bps delivered:162 busy:125ms rwnd_limited:31ms(24.8%) unacked:162 rcv_space:14480 rcv_ssthresh:42242 notsent:583472 minrtt:20.054 snd_wnd:233472 rcv_wnd:42496            
+1796613779.628455655
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                                      
+ESTAB 0      1           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:191 bytes_acked:191 bytes_received:4 segs_out:9 segs_in:7 data_segs_out:4 data_segs_in:4 send 5774388bps lastsnd:18 lastrcv:118 lastack:118 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:58ms unacked:1 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      748840      10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:227 rtt:26.821/1.095 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:217 bytes_sent:604149 bytes_acked:299774 segs_out:421 segs_in:166 data_segs_out:419 send 93722382bps lastsnd:1 lastrcv:139 pacing_rate 187442136bps delivery_rate 44735464bps delivered:209 busy:137ms rwnd_limited:33ms(24.1%) unacked:211 rcv_space:14480 rcv_ssthresh:42242 notsent:444464 minrtt:20.054 snd_wnd:369664 rcv_wnd:42496   
+1796613779.637481841
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port                                                                                                                                                                                                                                                                                                                                                                                                                                      
+ESTAB 0      1           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:221 rtt:20.061/5.654 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:191 bytes_acked:191 bytes_received:4 segs_out:9 segs_in:7 data_segs_out:4 data_segs_in:4 send 5774388bps lastsnd:28 lastrcv:128 lastack:128 pacing_rate 11548272bps delivery_rate 1152400bps delivered:4 app_limited busy:68ms unacked:1 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+ESTAB 0      686576      10.0.0.1:54764   10.0.0.101:5201
+	 reno wscale:9,9 rto:232 rtt:31.972/1.042 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:260 bytes_sent:734469 bytes_acked:362038 segs_out:511 segs_in:209 data_segs_out:509 send 94202427bps lastrcv:149 pacing_rate 188399696bps delivery_rate 45159744bps delivered:252 busy:147ms rwnd_limited:33ms(22.4%) unacked:258 rcv_space:14480 rcv_ssthresh:42242 notsent:314144 minrtt:20.054 snd_wnd:494080 rcv_wnd:42496             
+1796613779.649877884
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      326         10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:223 rtt:22.149/8.415 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:517 bytes_acked:192 bytes_received:5 segs_out:12 segs_in:8 data_segs_out:6 data_segs_in:5 send 5230033bps lastsnd:3 lastrcv:3 lastack:3 pacing_rate 10459888bps delivery_rate 1152400bps delivered:5 app_limited busy:80ms unacked:2 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+1796613779.660393038
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      326         10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:223 rtt:22.149/8.415 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:517 bytes_acked:192 bytes_received:5 segs_out:12 segs_in:8 data_segs_out:6 data_segs_in:5 send 5230033bps lastsnd:14 lastrcv:14 lastack:14 pacing_rate 10459888bps delivery_rate 1152400bps delivered:5 app_limited busy:91ms unacked:2 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+1796613779.670836358
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      326         10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:223 rtt:22.149/8.415 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:517 bytes_acked:192 bytes_received:5 segs_out:12 segs_in:8 data_segs_out:6 data_segs_in:5 send 5230033bps lastsnd:24 lastrcv:24 lastack:24 pacing_rate 10459888bps delivery_rate 1152400bps delivered:5 app_limited busy:101ms unacked:2 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+1796613779.682471479
+State Recv-Q Send-Q Local Address:Port  Peer Address:Port
+ESTAB 0      326         10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:223 rtt:22.149/8.415 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:517 bytes_acked:192 bytes_received:5 segs_out:12 segs_in:8 data_segs_out:6 data_segs_in:5 send 5230033bps lastsnd:36 lastrcv:36 lastack:36 pacing_rate 10459888bps delivery_rate 1152400bps delivered:5 app_limited busy:113ms unacked:2 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
+1796613779.696729158
+State      Recv-Q Send-Q Local Address:Port  Peer Address:Port
+FIN-WAIT-1 0      2           10.0.0.1:54750   10.0.0.101:5201
+	 cubic wscale:9,9 rto:225 rtt:24.343/10.699 ato:40 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_sent:518 bytes_acked:518 bytes_received:316 segs_out:15 segs_in:12 data_segs_out:7 data_segs_in:8 send 4758658bps lastsnd:12 lastrcv:12 lastack:12 pacing_rate 9517168bps delivery_rate 1152400bps delivered:7 app_limited busy:129ms unacked:2 rcv_space:14480 rcv_ssthresh:42242 minrtt:20.055 snd_wnd:43520 rcv_wnd:42496
