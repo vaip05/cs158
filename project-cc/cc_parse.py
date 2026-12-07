@@ -15,6 +15,7 @@ TIMESTAMP = re.compile(r"^(\d+\.\d+)\s*$")
 CWND = re.compile(r"\bcwnd:(\d+)")
 RTT = re.compile(r"\brtt:([\d.]+)/")
 ACKED = re.compile(r"\bbytes_acked:(\d+)")
+MSS = re.compile(r"\bmss:(\d+)")
 CC_NAME = re.compile(r"^\s*(reno|cubic|bbr)\b")
 BBR = re.compile(r"bbr:\(bw:([^,]+),mrtt:([^,]+),pacing_gain:([^,)]+)")
 
@@ -27,6 +28,7 @@ class Sample:
     cwnd: int         # packets
     rtt_ms: float     # smoothed RTT, milliseconds
     bytes_acked: int
+    mss: int
     cc: str
     pacing_gain: float  # BBR only; None for Reno and CUBIC
 
@@ -70,11 +72,17 @@ def parse_ss(path):
                 continue
             acked_match = ACKED.search(line)
             acked = int(acked_match.group(1)) if acked_match else 0
+            mss_match = MSS.search(line)
             if best is None or acked > best[0]:
-                best = (acked, line, int(cwnd_match.group(1)))
+                best = (
+                    acked,
+                    line,
+                    int(cwnd_match.group(1)),
+                    int(mss_match.group(1)) if mss_match else 0,
+                )
         if best is None or best[0] == 0:
             continue
-        acked, line, cwnd = best
+        acked, line, cwnd, mss = best
         rtt_match = RTT.search(line)
         cc_match = CC_NAME.search(line)
         bbr_match = BBR.search(line)
@@ -83,6 +91,7 @@ def parse_ss(path):
             cwnd=cwnd,
             rtt_ms=float(rtt_match.group(1)) if rtt_match else float("nan"),
             bytes_acked=acked,
+            mss=mss,
             cc=cc_match.group(1) if cc_match else "",
             pacing_gain=float(bbr_match.group(3)) if bbr_match else None,
         ))
