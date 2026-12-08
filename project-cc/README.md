@@ -66,6 +66,10 @@ At 1× and 4×, half of (BDP + buffer) is at least one BDP, so Reno's cut should
 
 BBR's delay should stay near 5 ms at every buffer size. Its 1.25 phase puts about a quarter of a BDP of extra data in flight for one round trip, and 0.25 × 20.1 ms = 5.0 ms. It should not use a larger buffer. Utilization should stay near 0.94, a little under the header limit, because ProbeRTT slows the flow for about 200 ms every 10 s (0.956 × 0.98 = 0.937). At 0.1× the buffer holds 8 packets and the probe wants about 21, so BBR should retransmit a lot there. The queue still cannot be deeper than about 2 ms.
 
+### Experiment 3.
+
+Two flows, both TCP Reno, buffer equal to 1 BDP (83 packets).  One flow has 40ms latency to the switch, the other has 10ms latency to the switch.  TCP Reno should be RTT-unfair and should bottleneck the 
+
 ## E1. Single flow, cwnd(t)
 
 These plots are trial 1 at B = 1 BDP. The five trials lose packets at different times, so averaging them would blur the shape.
@@ -120,7 +124,7 @@ BBR's delay does not grow with the buffer. At 4× the average is 4.0 ms, with pe
 
 At 1×, BBR's five average delays split into two groups: 8.5 ms and 8.1 ms, then 3.6, 3.7, and 3.7 ms. That split is the ±2.55 ms error bar. Trial 1, the line in the time plot, climbs to 20 ms between ProbeRTT dips, so on that run the 2× window cap filled the 83-packet buffer. The other three trials, and all five at 4×, stay near the 5 ms probe. One CUBIC sample in the plotted trial reported a delay of hundreds of milliseconds. An 83-packet buffer can only hold 20 ms of data, so that sample is a late VM timer. The plot stops at 1.15 times the predicted peak so that one sample does not squash the trace.
 
-## E3
+## E3/4 
 
 Test was performed on kernel version 7.2.4 (NixOS), on bare metal, 8 cores, 16 threads.
 
@@ -131,17 +135,47 @@ iperf3 -c 10.0.0.$(($1+101)) -C reno -t 60 -i 0.5 -J --logfile data/e3/d40_reno/
 wait
 ```
 
-After that, it was converted into `averages.csv` using `generate_csv.py data/e3/d40_reno/averages.csv data/e3/d40_reno/t*_snd0.json -- data/e3/d40_reno/t*_snd1.json`.  This uses the RTT field present in the JSON file produced by iperf3 rather than attempting to extract it from the log file produced by the sampler.  The data was then loaded into LibreOffice Calc, two columns were created dividing snd0 throughput by snd1 throughput, and dividing snd1 RTT by snd0 RTT.  A scatter plot was created over these two columns.  Two more plots were created 
+This version of dumbbell.py does not present the user with a command prompt; instead, it automatically starts five trial runs, each time running the shell script `per_node_command.sh` on each host, waiting for both hosts to complete before starting the next run.  The commands on each host are automatically started at exactly the same time.  This is to avoid skewing the data by having one iperf3 process start a few seconds before the other and briefly have the congested link all to itself as the user pastes the second command in.
 
-The results were highly unexpected.  Rather than a linear plot *or* an exponential plot, as the experiment instructions predicted, our data show no evidence of any bottlenecks at all.  It is unclear why this is the case, although other teams seem to come up with the same answer, and I was able to repeat the results using the exact testing setup (Ubuntu virtual machine running on Windows, pasting the commands in manually etc) described in the instructions, so I do not believe it to be a problem with my hardware or testing setup.
+After data was gathered, it was converted into `averages.csv` using `generate_csv.py data/e3/d40_reno/averages.csv data/e3/d40_reno/t*_snd0.json -- data/e3/d40_reno/t*_snd1.json`.  This uses the RTT field present in the JSON file produced by iperf3 rather than attempting to extract it from the log file produced by the sampler.  The data was then loaded into LibreOffice Calc, two columns were created dividing snd0 throughput by snd1 throughput, and dividing snd1 RTT by snd0 RTT.  A scatter plot was created over these two columns.  Another column was added to calculate the Jain fairness index over a moving window, using the formula `=POWER(AVERAGE(B17:B26)+AVERAGE(F17:F26),2) / (2 * (POWER( AVERAGE(B17:B26) ,2) + POWER( AVERAGE(F17:F26), 2) ) )`.  The .ods files from which the chart images were extracted have been uploaded to GitHub in the data/e3/ and data/e4/ folders.
 
-I can only speculate as to why the expected bottleneck was not observed.  Perhaps there was a problem with the testing setup as described.  An LLM, which I do not consider reliable in the slightest, suggested it might have to do with the queue length specified on the links between the virtual hosts and the virtual switch.  Correcting this did not change the behavior, however.  It could be that Linux ignored the request by iperf3 to use TCP Reno and used TCP CUBIC instead.  The graph of the Jain fairness index over time shows oscillations which are similarly difficult to describe.
+## E3
+
+The results were as expected: TCP Reno is massively RTT-unfair.  The node with 40ms to the switch had roughly 3x the RTT of the node with 10ms (~90ms vs ~30ms), and 1/3 the bandwidth (36Mbps vs 12Mbps).  Jain fairness hovered around 0.8 throughout the test run.  The plot of bandwidth ratio vs RTT ratio, however, was completely flat, rather than observing the expected curve; RTT ratio was approximately 3 throughout the entire test regardless of bandwidth ratio.  My only theory is that this may have to do with my testing setup that starts the two processes at the same time.  Regardless, the bandwidth ratio being 3 provides ample evidence that TCP Reno is RTT unfair.
+
+TCP Reno is RTT unfair because a sender using TCP Reno must wait a round trip time for an acknowledgement before it can increase its sending rate, and whichever node increases its sending rate the fastest will dominate the link.  When the link is saturated and a packet gets dropped, both senders will detect it and reset their cwnd to 1, and since this happens at the same time, the sender with the higher RTT will never have a chance to have a higher cwnd (and hence a higher bandwidth) than the sender with the lower RTT.
 
 ![Plot of throughput ratio vs RTT ratio, which is inexplicably flat](plots/e3_throughput_vs_rtt.png)
 
 ![Plot of throughput vs time](plots/e3_throughput.png)
 ![Plot of RTT vs time](plots/e3_rtt.png)
 ![Plot of Jain fairness index vs time](plots/e3_jain_fairness.png)
+
+## E4
+
+With a buffer size of 0.1\*BDP (8 packets), as expected, BBR curbstomped CUBIC.  Barely any CUBIC traffic got through.  The run had an average Jain fairness index of 0.536 -- close to the 0.5 that is the lowest that metric can possibly get with N=2.  TCP BBR is estimating the delay, trying to time its packets to keep link utilization high while keeping the number of packets in the buffer as close as possible to zero.  This means it emits packets close to a fixed distance apart, optimal for transmission over the slowest segment of the link.  TCP CUBIC can only transmit an algorithm-specified number of packets as fast as its connection to the switch will allow, and if any of them get dropped it will assume the link is congested and back off.  With a buffer size of 0.1\*BDP, CUBIC sends 1 packet, gets back 1 ACK, sends 2 packets, gets back 2 ACKs, repeat for 4, then 8, then 16, and detects 8 dropped packets, because the buffer was full even though the link has room for 76 more.  TCP CUBIC assumes the link is congested and backs off to 4 packets and tries again, never coming even close to fully utilizing the link.  BBR can estimate the bandwidth of the link and time its packets accordingly, maintaining throughput even at small buffer sizes.
+
+![Plot of throughput ratio vs RTT ratio, which is inexplicably flat](plots/e4_buf0.1_throughput_vs_rtt.png)
+
+![Plot of throughput vs time](plots/e4_buf0.1_throughput.png)
+![Plot of RTT vs time](plots/e4_buf0.1_rtt.png)
+![Plot of Jain fairness index vs time](plots/e4_buf0.1_jain_fairness.png)
+
+With a buffer size of 1\*BDP (84 packets), CUBIC was able to get a little more traffic through, but the bandwidth utilization was still heavily unfair in BBR's favor (Jain fairness index ~0.63).  There is now enough space in the buffer for TCP CUBIC to send enough packets to saturate the link before detecting a loss, but it still backs off to halfway each time it does, and BBR is able to sneak in more packets during these lulls since it is able to estimate the network's actual throughput.  It then steals bandwidth from CUBIC and saturates the link, causing CUBIC to detect packet loss when less than 84 of CUBIC's packets are on the wire and reducing its bandwidth further.
+
+![Plot of throughput ratio vs RTT ratio, which is inexplicably flat](plots/e4_buf1_throughput_vs_rtt.png)
+
+![Plot of throughput vs time](plots/e4_buf1_throughput.png)
+![Plot of RTT vs time](plots/e4_buf1_rtt.png)
+![Plot of Jain fairness index vs time](plots/e4_buf1_jain_fairness.png)
+
+It isn't until the buffer size becomes much larger than the BDP (4\*BDP) that CUBIC and BBR are able to share the same connection fairly.  Average Jain fairness index was 0.938, close to perfect fairness, and the two senders trade blows for which one has more bandwidth than the other.  CUBIC sends bursts of packets rapid-fire, as fast as its network adapter can get them to the switch, then waiting for acknowledgements, until the buffer contains 4 times the number of packets that will fit on the link, then backs off to twice that many.  Therefore, at virtually all times, the buffer will be full of packets sent by CUBIC, and it will contain far more data than can concurrently fit on the wire.  However, CUBIC must wait until it has received acknowledgements for all packets it has sent so far before it will send another burst, which means that in between bursts, CUBIC will wait for the buffer in switch s1 to completely drain before attempting to fill it again.  This is BBR's time to strike.  It can send its data while CUBIC is waiting for acknowledgements, but it will be quickly swamped by queueing delay when all the acknowledgements come through and CUBIC fills up the switch's buffer again.
+
+![Plot of throughput ratio vs RTT ratio, which is inexplicably flat](plots/e4_buf4_throughput_vs_rtt.png)
+
+![Plot of throughput vs time](plots/e4_buf4_throughput.png)
+![Plot of RTT vs time](plots/e4_buf4_rtt.png)
+![Plot of Jain fairness index vs time](plots/e4_buf4_jain_fairness.png)
 
 
 ## E5. Random non-congestion loss
